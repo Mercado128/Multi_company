@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Multi_Company</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div>
+        <h1>Multi_Company</h1>
+        <p class="subtitle">UI locale (pour tester ton backend Flask)</p>
+    </div>
+    <div class="status">
+        ● <span id="status">déconnecté</span>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- AUTH -->
+    <section class="card">
+        <h2>Authentification</h2>
+
+        <label>Email</label>
+        <input id="email" type="email" placeholder="email@example.com">
+
+        <label>Mot de passe</label>
+        <input id="password" type="password" placeholder="••••••">
+
+        <label>Nom complet (register)</label>
+        <input id="fullName" type="text" placeholder="Prénom Nom">
+
+        <div class="buttons">
+            <button id="btnRegister">Register</button>
+            <button id="btnLogin">Login</button>
+            <button id="btnLogout" class="danger">Logout</button>
+        </div>
+
+        <p class="hint">
+            Endpoints attendus :
+            <code>/auth/register</code> et <code>/auth/login</code> (JWT)
+        </p>
+    </section>
+
+    <!-- CONTEXTE -->
+    <section class="card">
+        <h2>Contexte entreprise</h2>
+
+        <label>X-Company-Id</label>
+        <input id="companyId" type="number" placeholder="ex: 1">
+
+        <div class="buttons">
+            <button id="btnHealth">GET /health</button>
+            <button id="btnMe">GET /users/me</button>
+            <button id="btnCompanies">GET /companies</button>
+            <button id="btnProjects">GET /projects</button>
+            <button id="btnTasks">GET /tasks</button>
+        </div>
+
+        <p class="hint">
+            Si une route nécessite <code>X-Company-Id</code>, renseigne-le ici.
+        </p>
+    </section>
+
+    <!-- RESULT -->
+    <section class="card full">
+        <h2>Réponse API</h2>
+        <pre id="output">{}</pre>
+    </section>
+
+</main>
+
+<!-- JS -->
+<script src="/static/app.js"></script>
+
+</body>
+</html>
