@@ -1,9 +1,10 @@
 from io import BytesIO
+
 from openpyxl import Workbook
 
-from app.extensions import db
-from app.models.project import Project
-from app.models.task import Task
+from ..extensions import db
+from ..models.project import Project
+from ..models.task import Task
 
 
 def build_projects_xlsx(company_id: int) -> bytes:
@@ -34,8 +35,18 @@ def build_tasks_xlsx(company_id: int) -> bytes:
         .order_by(Task.id.asc())
         .all()
     )
+
     for t in tasks:
-        ws.append([t.id, t.project_id, t.title, t.status, t.assigned_to, t.due_date.isoformat() if t.due_date else None])
+        ws.append(
+            [
+                t.id,
+                t.project_id,
+                t.title,
+                t.status,
+                t.assigned_to,
+                t.due_date.isoformat() if t.due_date else None,
+            ]
+        )
 
     bio = BytesIO()
     wb.save(bio)

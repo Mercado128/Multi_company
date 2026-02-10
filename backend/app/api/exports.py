@@ -3,10 +3,13 @@ from flask import Blueprint, jsonify, request, send_file
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from openpyxl import Workbook
 
-from app.extensions import db
-from app.models.company import CompanyMember
-from app.models.project import Project
-from app.models.task import Task
+from ..extensions import db
+from ..models.company import CompanyMember
+from ..models.project import Project
+from ..models.task import Task
+
+
+
 
 bp = Blueprint("exports", __name__)
 

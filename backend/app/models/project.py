@@ -1,5 +1,5 @@
 from datetime import datetime
-from app.extensions import db
+from ..extensions import db
 
 
 class Project(db.Model):
@@ -14,7 +14,11 @@ class Project(db.Model):
     created_by = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
-    members = db.relationship("ProjectMember", back_populates="project", cascade="all, delete-orphan")
+    members = db.relationship(
+        "ProjectMember",
+        back_populates="project",
+        cascade="all, delete-orphan",
+    )
 
     def to_dict(self) -> dict:
         return {"id": self.id, "company_id": self.company_id, "name": self.name, "description": self.description}

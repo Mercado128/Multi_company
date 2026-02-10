@@ -1,43 +1,34 @@
-from app.web import register_web
 import os
-from flask import Flask, jsonify
-from dotenv import load_dotenv
+from flask import Flask
 
-from app.config import Config
-from app.extensions import db, migrate, jwt, cors
-from app.errors import register_error_handlers
-from app.api import register_blueprints
+from .config import Config
+from .extensions import db, migrate, jwt, cors
+from .api import register_blueprints
+from .web import register_web
+from .errors import register_error_handlers
 
 
-def create_app() -> Flask:
-    load_dotenv()
-
-    app = Flask(__name__, instance_relative_config=True)
+def create_app():
+    app = Flask(__name__, template_folder="templates", static_folder="static")
     app.config.from_object(Config)
 
-    # Ensure instance folder exists (SQLite file can live there)
-    try:
-        os.makedirs(app.instance_path, exist_ok=True)
-    except OSError:
-        pass
+    # Dossier instance (SQLite) : backend/instance
+    instance_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "instance"))
+    os.makedirs(instance_dir, exist_ok=True)
 
-    # Init extensions
     db.init_app(app)
-    migrate.init_app(app, db)
+    if migrate is not None:
+        migrate.init_app(app, db)
+
     jwt.init_app(app)
-    cors.init_app(app, resources={r"/*": {"origins": app.config.get("CORS_ORIGINS", "*")}})
+    cors.init_app(app)
 
-    # Errors
     register_error_handlers(app)
-
-    # API
     register_blueprints(app)
-
     register_web(app)
 
-    # Health
-    @app.get("/health")
-    def health():
-        return jsonify({"status": "ok"}), 200
+    with app.app_context():
+        from . import models
+        db.create_all()
 
     return app

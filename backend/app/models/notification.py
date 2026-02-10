@@ -1,6 +1,7 @@
 from datetime import datetime
 import json
-from app.extensions import db
+
+from ..extensions import db
 
 
 class Notification(db.Model):

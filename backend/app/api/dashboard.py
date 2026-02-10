@@ -2,10 +2,10 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from sqlalchemy import func
 
-from app.extensions import db
-from app.models.company import CompanyMember
-from app.models.project import Project
-from app.models.task import Task
+from ..extensions import db
+from ..models.company import CompanyMember
+from ..models.project import Project
+from ..models.task import Task
 
 bp = Blueprint("dashboard", __name__)
 
@@ -21,7 +21,10 @@ def _company_id():
 
 
 def _is_member(company_id: int, user_id: int) -> bool:
-    return CompanyMember.query.filter_by(company_id=company_id, user_id=user_id).first() is not None
+    return (
+        CompanyMember.query.filter_by(company_id=company_id, user_id=user_id).first()
+        is not None
+    )
 
 
 @bp.get("/summary")
@@ -34,7 +37,12 @@ def summary():
     if not _is_member(company_id, user_id):
         return jsonify({"error": "forbidden"}), 403
 
-    projects_count = db.session.query(func.count(Project.id)).filter(Project.company_id == company_id).scalar() or 0
+    projects_count = (
+        db.session.query(func.count(Project.id))
+        .filter(Project.company_id == company_id)
+        .scalar()
+        or 0
+    )
 
     tasks_total = (
         db.session.query(func.count(Task.id))
@@ -80,4 +88,6 @@ def tasks_by_user():
         .all()
     )
 
-    return jsonify({"tasks_by_user": [{"user_id": uid, "count": cnt} for uid, cnt in rows]}), 200
+    return jsonify(
+        {"tasks_by_user": [{"user_id": uid, "count": cnt} for uid, cnt in rows]}
+    ), 200

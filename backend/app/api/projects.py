@@ -1,12 +1,11 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
-from app.extensions import db
-from app.models.company import CompanyMember
-from app.models.project import Project, ProjectMember
+from ..extensions import db
+from ..models.company import CompanyMember
+from ..models.project import Project, ProjectMember
 
 bp = Blueprint("projects", __name__)
-
 
 
 def _company_id():
@@ -37,7 +36,7 @@ def _require_role(company_id: int, user_id: int, allowed_roles: set[str]):
     return m, None
 
 
-@bp.get("")
+@bp.get("/")
 @jwt_required()
 def list_projects():
     user_id = get_jwt_identity()
@@ -53,7 +52,7 @@ def list_projects():
     return jsonify({"projects": [p.to_dict() for p in projects]}), 200
 
 
-@bp.post("")
+@bp.post("/")
 @jwt_required()
 def create_project():
     user_id = get_jwt_identity()
@@ -75,7 +74,6 @@ def create_project():
     db.session.add(p)
     db.session.flush()
 
-    # créateur membre du projet (optionnel)
     db.session.add(ProjectMember(project_id=p.id, user_id=user_id))
     db.session.commit()
     return jsonify(p.to_dict()), 201
@@ -149,7 +147,6 @@ def add_project_member(project_id: int):
     if not isinstance(member_user_id, int):
         return jsonify({"error": "bad_request", "message": "user_id (int) requis"}), 400
 
-    # doit être membre de l'entreprise
     cm = CompanyMember.query.filter_by(company_id=company_id, user_id=member_user_id).first()
     if not cm:
         return jsonify({"error": "bad_request", "message": "user_id pas dans l'entreprise"}), 400

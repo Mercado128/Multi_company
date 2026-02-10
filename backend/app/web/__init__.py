@@ -1,6 +1,4 @@
-from flask import Flask
-from .routes import bp as web_bp
+from .routes import web_bp
 
-
-def register_web(app: Flask) -> None:
+def register_web(app):
     app.register_blueprint(web_bp)

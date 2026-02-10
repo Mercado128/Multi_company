@@ -1,5 +1,5 @@
 from datetime import datetime
-from app.extensions import db
+from ..extensions import db
 
 
 class Company(db.Model):
@@ -10,7 +10,11 @@ class Company(db.Model):
 
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
-    members = db.relationship("CompanyMember", back_populates="company", cascade="all, delete-orphan")
+    members = db.relationship(
+        "CompanyMember",
+        back_populates="company",
+        cascade="all, delete-orphan",
+    )
 
     def __repr__(self) -> str:
         return f"<Company {self.id} {self.name}>"

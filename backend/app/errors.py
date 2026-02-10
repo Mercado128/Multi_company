@@ -10,9 +10,9 @@ def register_error_handlers(app: Flask) -> None:
 
     @app.errorhandler(HTTPException)
     def handle_http_exception(err: HTTPException):
-        return jsonify({"error": err.name, "message": err.description}), err.code
+        return jsonify({"error": "http_error", "message": err.description}), err.code
 
     @app.errorhandler(Exception)
     def handle_exception(err: Exception):
-        # In prod: log err properly
-        return jsonify({"error": "internal_server_error", "message": str(err)}), 500
+        # TODO: log properly
+        return jsonify({"error": "internal_server_error", "message": "Une erreur interne est survenue."}), 500

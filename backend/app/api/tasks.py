@@ -2,10 +2,10 @@ from datetime import datetime
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
-from app.extensions import db
-from app.models.company import CompanyMember
-from app.models.project import Project
-from app.models.task import Task
+from ..extensions import db
+from ..models.company import CompanyMember
+from ..models.project import Project
+from ..models.task import Task
 
 bp = Blueprint("tasks", __name__)
 
@@ -34,7 +34,6 @@ def _parse_due_date(value):
         return None
     if isinstance(value, str):
         try:
-            # accepte "2026-02-03T12:00:00" (sans timezone)
             return datetime.fromisoformat(value)
         except ValueError:
             return None
@@ -46,7 +45,7 @@ def _task_in_company(task: Task, company_id: int) -> bool:
     return bool(p and p.company_id == company_id)
 
 
-@bp.get("")
+@bp.get("/")
 @jwt_required()
 def list_tasks():
     user_id = get_jwt_identity()
@@ -66,7 +65,7 @@ def list_tasks():
     return jsonify({"tasks": [t.to_dict() for t in tasks]}), 200
 
 
-@bp.post("")
+@bp.post("/")
 @jwt_required()
 def create_task():
     user_id = get_jwt_identity()

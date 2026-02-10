@@ -1,8 +1,8 @@
-from app.models.user import User
-from app.models.company import Company, CompanyMember
-from app.models.project import Project, ProjectMember
-from app.models.task import Task
-from app.models.notification import Notification
+from .user import User
+from .company import Company, CompanyMember
+from .project import Project, ProjectMember
+from .task import Task
+from .notification import Notification
 
 __all__ = [
     "User",

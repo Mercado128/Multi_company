@@ -1,9 +1,7 @@
 from flask import Blueprint, render_template
 
-bp = Blueprint("web", __name__)
+web_bp = Blueprint("web", __name__)
 
-
-@bp.get("/")
+@web_bp.route("/")
 def index():
-    # Page UI locale
     return render_template("index.html")

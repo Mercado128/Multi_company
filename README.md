@@ -1,24 +1,29 @@
-# Multi_Company (Flask)
+# Multi Company
+
+Application SaaS multi-entreprises (multi-tenant) : authentification JWT, gestion des entreprises, projets et tâches, tableau de bord, notifications et exports.
+
+## Prérequis
+
+- Python 3.10+ (testé avec Python 3.10/3.13)
 
 ## Installation
-1) Créer venv et installer deps
-2) Configurer .env
-3) Init DB + migrations
-4) Lancer l'app
 
-## Commandes
-- Windows PowerShell (exemple) :
-  - pip install -r requirements.txt
-  - flask --app run.py db init
-  - flask --app run.py db migrate -m "init"
-  - flask --app run.py db upgrade
-  - python run.py
+Depuis la racine du projet :
 
-## Auth
-- POST /auth/register
-- POST /auth/login
-- GET /auth/me
+```bash
+python -m pip install -r backend/requirements.txt
+```
 
-## Multi-entreprises
-- Header requis pour endpoints company-scoped : X-Company-Id: <id>
-# Multi_company
+## Lancer l'application
+
+```bash
+python run.py
+```
+
+Ouvrir : http://127.0.0.1:5000
+
+## Notes
+
+- Le token JWT est stocké en local par l'interface Web (localStorage).
+- Les opérations projets/tâches nécessitent le header `X-Company-Id` (géré automatiquement par l'interface).
+- Les exports Excel sont disponibles via l'interface (onglet Exports).

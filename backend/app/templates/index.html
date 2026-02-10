@@ -1,82 +1,345 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>Multi_Company</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="/static/style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Multi Company</title>
+  <link rel="stylesheet" href="/static/app.css" />
 </head>
 <body>
+  <div id="app" class="app-shell">
 
-<header class="topbar">
-    <div>
-        <h1>Multi_Company</h1>
-        <p class="subtitle">UI locale (pour tester ton backend Flask)</p>
-    </div>
-    <div class="status">
-        ● <span id="status">déconnecté</span>
-    </div>
-</header>
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">MC</div>
+        <div class="brand__text">
+          <div class="brand__title">Multi Company</div>
+          <div class="brand__subtitle">Gestion simple d’entreprises, projets et tâches (multi-tenant)</div>
+        </div>
+      </div>
 
-<main class="container">
-
-    <!-- AUTH -->
-    <section class="card">
-        <h2>Authentification</h2>
-
-        <label>Email</label>
-        <input id="email" type="email" placeholder="email@example.com">
-
-        <label>Mot de passe</label>
-        <input id="password" type="password" placeholder="••••••">
-
-        <label>Nom complet (register)</label>
-        <input id="fullName" type="text" placeholder="Prénom Nom">
-
-        <div class="buttons">
-            <button id="btnRegister">Register</button>
-            <button id="btnLogin">Login</button>
-            <button id="btnLogout" class="danger">Logout</button>
+      <div class="topbar__right">
+        <div id="activeCompanyBadge" class="badge badge--muted hidden" title="Entreprise active (X-Company-Id)">
+          <span class="badge__dot" aria-hidden="true"></span>
+          <span id="activeCompanyName">Aucune entreprise</span>
         </div>
 
-        <p class="hint">
-            Endpoints attendus :
-            <code>/auth/register</code> et <code>/auth/login</code> (JWT)
-        </p>
-    </section>
+        <div id="userBadge" class="user-badge hidden">
+          <span id="userEmail" class="user-badge__email">—</span>
+          <button id="btnLogout" class="btn btn--ghost">Déconnexion</button>
+        </div>
+      </div>
+    </header>
 
-    <!-- CONTEXTE -->
-    <section class="card">
-        <h2>Contexte entreprise</h2>
+    <!-- Toast / messages -->
+    <div id="toastHost" class="toast-host" aria-live="polite" aria-atomic="true"></div>
 
-        <label>X-Company-Id</label>
-        <input id="companyId" type="number" placeholder="ex: 1">
-
-        <div class="buttons">
-            <button id="btnHealth">GET /health</button>
-            <button id="btnMe">GET /users/me</button>
-            <button id="btnCompanies">GET /companies</button>
-            <button id="btnProjects">GET /projects</button>
-            <button id="btnTasks">GET /tasks</button>
+    <!-- AUTH VIEW -->
+    <main id="viewAuth" class="view view--auth">
+      <section class="card card--auth">
+        <div class="card__header">
+          <h1 class="h1">Connexion</h1>
+          <p class="muted">Connecte-toi pour accéder au dashboard.</p>
         </div>
 
-        <p class="hint">
-            Si une route nécessite <code>X-Company-Id</code>, renseigne-le ici.
-        </p>
-    </section>
+        <div class="card__body">
+          <form id="formLogin" class="form">
+            <label class="field">
+              <span>Email</span>
+              <input id="loginEmail" type="email" autocomplete="email" required placeholder="Email" />
+            </label>
 
-    <!-- RESULT -->
-    <section class="card full">
-        <h2>Réponse API</h2>
-        <pre id="output">{}</pre>
-    </section>
+            <label class="field">
+              <span>Mot de passe</span>
+              <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Mot de passe" />
+            </label>
 
-</main>
+            <div class="row row--gap">
+              <button id="btnLogin" type="submit" class="btn btn--primary">Se connecter</button>
+              <button id="btnShowRegister" type="button" class="btn btn--secondary">Créer un compte</button>
+            </div>
+          </form>
+        </div>
 
-<!-- JS -->
-<script src="/static/app.js"></script>
+        <div class="card__footer">
+          <div class="muted small">
+            Backend : <span id="backendUrl">http://127.0.0.1:5000</span>
+          </div>
+        </div>
+      </section>
 
+      <!-- REGISTER MODAL (simple) -->
+      <section id="registerPanel" class="card card--auth hidden" aria-hidden="true">
+        <div class="card__header">
+          <h2 class="h2">Créer un compte</h2>
+          <p class="muted">Crée ton compte puis connecte-toi.</p>
+        </div>
+
+        <div class="card__body">
+          <form id="formRegister" class="form">
+            <label class="field">
+              <span>Nom</span>
+              <input id="regName" type="text" autocomplete="name" placeholder="Nom complet (optionnel)" />
+            </label>
+
+            <label class="field">
+              <span>Email</span>
+              <input id="regEmail" type="email" autocomplete="email" required placeholder="Email" />
+            </label>
+
+            <label class="field">
+              <span>Mot de passe</span>
+              <input id="regPassword" type="password" autocomplete="new-password" required minlength="6" placeholder="Mot de passe (>= 6)" />
+            </label>
+
+            <div class="row row--gap">
+              <button id="btnRegister" type="submit" class="btn btn--primary">Créer le compte</button>
+              <button id="btnHideRegister" type="button" class="btn btn--ghost">Fermer</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- APP VIEW -->
+    <main id="viewApp" class="view view--app hidden" aria-hidden="true">
+      <aside class="sidebar">
+        <nav class="nav">
+          <button class="nav__item is-active" data-route="dashboard">Dashboard</button>
+          <button class="nav__item" data-route="companies">Entreprises</button>
+          <button class="nav__item" data-route="users">Utilisateurs & rôles</button>
+          <button class="nav__item" data-route="projects">Projets</button>
+          <button class="nav__item" data-route="tasks">Tâches</button>
+          <button class="nav__item" data-route="notifications">Notifications</button>
+          <button class="nav__item" data-route="exports">Exports XLSX</button>
+        </nav>
+
+        <div class="sidebar__hint muted small">
+          Astuce : sélectionne une entreprise pour activer le header <code>X-Company-Id</code>.
+        </div>
+      </aside>
+
+      <section class="content">
+        <!-- DASHBOARD -->
+        <section class="page" data-page="dashboard">
+          <div class="page__header">
+            <h1 class="h1">Dashboard</h1>
+            <p class="muted">Vue d’ensemble (KPIs, derniers projets/tâches, etc.).</p>
+          </div>
+
+          <div class="grid grid--2">
+            <div class="card">
+              <div class="card__header"><h2 class="h2">Résumé</h2></div>
+              <div class="card__body">
+                <ul class="kpi">
+                  <li><span class="muted">Entreprises</span> <strong id="kpiCompanies">—</strong></li>
+                  <li><span class="muted">Projets</span> <strong id="kpiProjects">—</strong></li>
+                  <li><span class="muted">Tâches</span> <strong id="kpiTasks">—</strong></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card__header"><h2 class="h2">Dernières actions</h2></div>
+              <div class="card__body">
+                <div id="recentActivity" class="muted">Aucune donnée.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- COMPANIES -->
+        <section class="page hidden" data-page="companies" aria-hidden="true">
+          <div class="page__header">
+            <h1 class="h1">Entreprises</h1>
+            <p class="muted">Créer, lister, sélectionner l’entreprise active (multi-tenant).</p>
+          </div>
+
+          <div class="grid grid--2">
+            <div class="card">
+              <div class="card__header"><h2 class="h2">Liste</h2></div>
+              <div class="card__body">
+                <div id="companiesList" class="list"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card__header"><h2 class="h2">Créer une entreprise</h2></div>
+              <div class="card__body">
+                <form id="formCreateCompany" class="form">
+                  <label class="field">
+                    <span>Nom</span>
+                    <input id="companyName" type="text" required placeholder="Nom de l’entreprise" />
+                  </label>
+                  <div class="row row--gap">
+                    <button type="submit" class="btn btn--primary">Créer</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- USERS -->
+        <section class="page hidden" data-page="users" aria-hidden="true">
+          <div class="page__header">
+            <h1 class="h1">Utilisateurs & rôles</h1>
+            <p class="muted">Admin / Manager / User (selon les règles de ton backend).</p>
+          </div>
+
+          <div class="card">
+            <div class="card__header"><h2 class="h2">Liste</h2></div>
+            <div class="card__body">
+              <div id="usersList" class="list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section class="page hidden" data-page="projects" aria-hidden="true">
+          <div class="page__header">
+            <h1 class="h1">Projets</h1>
+            <p class="muted">Lister, créer, modifier, supprimer.</p>
+          </div>
+
+          <div class="grid grid--2">
+            <div class="card">
+              <div class="card__header"><h2 class="h2">Liste</h2></div>
+              <div class="card__body">
+                <div id="projectsList" class="list"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card__header"><h2 class="h2">Créer / Modifier</h2></div>
+              <div class="card__body">
+                <form id="formUpsertProject" class="form">
+                  <input id="projectId" type="hidden" />
+                  <label class="field">
+                    <span>Nom</span>
+                    <input id="projectName" type="text" required placeholder="Nom du projet" />
+                  </label>
+                  <label class="field">
+                    <span>Description</span>
+                    <textarea id="projectDesc" rows="4" placeholder="Description (optionnel)"></textarea>
+                  </label>
+                  <div class="row row--gap">
+                    <button type="submit" class="btn btn--primary">Enregistrer</button>
+                    <button id="btnProjectReset" type="button" class="btn btn--ghost">Réinitialiser</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TASKS -->
+        <section class="page hidden" data-page="tasks" aria-hidden="true">
+          <div class="page__header">
+            <h1 class="h1">Tâches</h1>
+            <p class="muted">Créer, assigner, changer le statut, filtrer par projet.</p>
+          </div>
+
+          <div class="grid grid--2">
+            <div class="card">
+              <div class="card__header"><h2 class="h2">Liste</h2></div>
+              <div class="card__body">
+                <div class="row row--gap">
+                  <select id="taskProjectFilter" class="select">
+                    <option value="">Tous les projets</option>
+                  </select>
+                  <select id="taskStatusFilter" class="select">
+                    <option value="">Tous les statuts</option>
+                    <option value="todo">À faire</option>
+                    <option value="doing">En cours</option>
+                    <option value="done">Terminé</option>
+                  </select>
+                </div>
+                <div id="tasksList" class="list"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card__header"><h2 class="h2">Créer / Modifier</h2></div>
+              <div class="card__body">
+                <form id="formUpsertTask" class="form">
+                  <input id="taskId" type="hidden" />
+                  <label class="field">
+                    <span>Titre</span>
+                    <input id="taskTitle" type="text" required placeholder="Titre de la tâche" />
+                  </label>
+                  <label class="field">
+                    <span>Projet</span>
+                    <select id="taskProject" class="select" required></select>
+                  </label>
+                  <label class="field">
+                    <span>Statut</span>
+                    <select id="taskStatus" class="select" required>
+                      <option value="todo">À faire</option>
+                      <option value="doing">En cours</option>
+                      <option value="done">Terminé</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Description</span>
+                    <textarea id="taskDesc" rows="4" placeholder="Description (optionnel)"></textarea>
+                  </label>
+                  <div class="row row--gap">
+                    <button type="submit" class="btn btn--primary">Enregistrer</button>
+                    <button id="btnTaskReset" type="button" class="btn btn--ghost">Réinitialiser</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="page hidden" data-page="notifications" aria-hidden="true">
+          <div class="page__header">
+            <h1 class="h1">Notifications</h1>
+            <p class="muted">Historique des notifications côté entreprise.</p>
+          </div>
+
+          <div class="card">
+            <div class="card__header"><h2 class="h2">Flux</h2></div>
+            <div class="card__body">
+              <div id="notificationsList" class="list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- EXPORTS -->
+        <section class="page hidden" data-page="exports" aria-hidden="true">
+          <div class="page__header">
+            <h1 class="h1">Exports XLSX</h1>
+            <p class="muted">Exporter projets/tâches (selon ton backend).</p>
+          </div>
+
+          <div class="card">
+            <div class="card__header"><h2 class="h2">Générer</h2></div>
+            <div class="card__body">
+              <div class="row row--gap">
+                <button id="btnExportProjects" class="btn btn--secondary" type="button">Exporter Projets</button>
+                <button id="btnExportTasks" class="btn btn--secondary" type="button">Exporter Tâches</button>
+              </div>
+              <div class="muted small" style="margin-top:10px;">
+                L’export doit inclure le header <code>X-Company-Id</code> et le JWT.
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </section>
+    </main>
+
+    <footer class="footer muted small">
+      <span>Multi Company • Frontend SPA</span>
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
 </body>
 </html>

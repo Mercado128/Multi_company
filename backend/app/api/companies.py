@@ -2,9 +2,9 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from sqlalchemy.exc import IntegrityError
 
-from app.extensions import db
-from app.models.company import Company, CompanyMember
-from app.models.user import User
+from ..extensions import db
+from ..models.company import Company, CompanyMember
+from ..models.user import User
 
 bp = Blueprint("companies", __name__)
 
@@ -27,10 +27,10 @@ def _require_role(company_id: int, user_id: int, allowed_roles: set[str]):
     return m, None
 
 
-@bp.get("")
+@bp.get("/")
 @jwt_required()
 def list_my_companies():
-    user_id = get_jwt_identity()
+    user_id = int(get_jwt_identity())
     memberships = CompanyMember.query.filter_by(user_id=user_id).all()
     out = []
     for m in memberships:
@@ -40,7 +40,7 @@ def list_my_companies():
     return jsonify({"companies": out}), 200
 
 
-@bp.post("")
+@bp.post("/")
 @jwt_required()
 def create_company():
     user_id = get_jwt_identity()

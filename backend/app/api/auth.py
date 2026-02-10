@@ -2,9 +2,9 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity, get_jwt
 from sqlalchemy.exc import IntegrityError
 
-from app.extensions import db
-from app.models.user import User
-from app.utils.security import hash_password, verify_password
+from ..extensions import db, REVOKED_JTIS
+from ..models.user import User
+from ..utils.security import hash_password, verify_password
 
 bp = Blueprint("auth", __name__)
 
@@ -50,7 +50,7 @@ def login():
     if not user or not verify_password(password, user.password_hash):
         return jsonify({"error": "unauthorized", "message": "identifiants invalides"}), 401
 
-    token = create_access_token(identity=user.id)
+    create_access_token(identity=str(user.id))
     return jsonify({"access_token": token}), 200
 
 
@@ -66,13 +66,7 @@ def me():
 @bp.post("/logout")
 @jwt_required()
 def logout():
-    # Option simple: on révoque le token courant (dev). Si tu ne veux pas gérer ça, tu peux juste renvoyer 200.
-    try:
-        from app.extensions import REVOKED_JTIS  # si tu l'as défini
-        jti = get_jwt().get("jti")
-        if jti:
-            REVOKED_JTIS.add(jti)
-    except Exception:
-        pass
-
+    jti = get_jwt().get("jti")
+    if jti:
+        REVOKED_JTIS.add(jti)
     return jsonify({"message": "logged_out"}), 200

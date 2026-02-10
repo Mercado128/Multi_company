@@ -1,14 +1,17 @@
 from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate
 from flask_jwt_extended import JWTManager
 from flask_cors import CORS
 
 db = SQLAlchemy()
-migrate = Migrate()
 jwt = JWTManager()
 cors = CORS()
 
-# Simple in-memory token revocation (dev only). In prod use Redis/DB.
+try:
+    from flask_migrate import Migrate
+    migrate = Migrate()
+except ModuleNotFoundError:
+    migrate = None
+
 REVOKED_JTIS = set()
 
 

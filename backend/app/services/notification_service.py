@@ -1,6 +1,7 @@
 import json
-from app.extensions import db
-from app.models.notification import Notification
+
+from ..extensions import db
+from ..models.notification import Notification
 
 
 def create_notification(user_id: int, notif_type: str, payload: dict) -> Notification:

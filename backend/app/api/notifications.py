@@ -1,13 +1,13 @@
 from flask import Blueprint, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
-from app.extensions import db
-from app.models.notification import Notification
+from ..extensions import db
+from ..models.notification import Notification
 
 bp = Blueprint("notifications", __name__)
 
 
-@bp.get("")
+@bp.get("/")
 @jwt_required()
 def list_notifications():
     user_id = get_jwt_identity()
